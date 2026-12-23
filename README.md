@@ -36,9 +36,11 @@ authentication and API vulnerabilities directly to (Open Worldwide Application S
 2. *Create a virtual environment & install dependencies:*
    ```bash
    python -m venv .venv
-   # Windows:
+   
+   # Windows: 
    .venv\Scripts\activate
-   # Mac/Linux:
+   
+   # Mac/Linux: 
    source .venv/bin/activate
 
    pip install -r requirements.txt
@@ -48,15 +50,15 @@ authentication and API vulnerabilities directly to (Open Worldwide Application S
    ```bash
    uvicorn app:app --reload
    ```
-   
-Open **`http://127.0.0.1:8000`** in your browser to view the dashboard.
+
+Open "http://127.0.0.---" in your browser to view the dashboard.
 
 5. *Run the Attack Simulator & Generate OWASP Report:*
-   Open a second terminal window (with `.venv` activated) and run:
+   Open a second terminal window (with ".venv" activated) and run:
    ```bash
    python attack_simulator.py
    ```
-   
+
 Refresh the browser dashboard to see the live brute-force alerts appear and inspect the newly generated "OWASP_Compliance_Report.md" in your project directory.
 
 
@@ -65,4 +67,3 @@ Refresh the browser dashboard to see the live brute-force alerts appear and insp
 <img width="1920" height="1080" alt="Screenshot (1386)" src="https://github.com/user-attachments/assets/d14bf907-c8bc-433a-a210-ddb30ab2470c" />
 <img width="1920" height="1080" alt="Screenshot (1389)" src="https://github.com/user-attachments/assets/5f05749d-1aad-4536-a4be-b07f5824e4bb" />
 <img width="1920" height="1080" alt="Screenshot (1387)" src="https://github.com/user-attachments/assets/bf264359-1e41-4435-b24c-5bd91339ccab" />
-
