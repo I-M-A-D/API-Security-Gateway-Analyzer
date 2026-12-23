@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>API Security Gateway & Log Anomaly Analyzer</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+        h1 { color: #38bdf8; margin-bottom: 4px; }
+        .subtitle { color: #94a3b8; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 10px; border: 1px solid #334155; }
+        input, button { padding: 10px; border-radius: 6px; border: 1px solid #475569; margin-top: 8px; }
+        input { background: #0f172a; color: white; width: 65%; }
+        button { background: #0284c7; color: white; border: none; cursor: pointer; font-weight: 600; }
+        button:hover { background: #0369a1; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #334155; }
+        th { color: #38bdf8; }
+        .badge-alert { background: #dc2626; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; }
+        .badge-ok { background: #16a34a; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; }
+        pre { background: #0f172a; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <h1>API Security Gateway & Log Anomaly Analyzer</h1>
+    <div class="subtitle">JWT Inspection • RBAC Enforcement • Password Hashing Benchmark • Real-Time Anomaly Telemetry</div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>1. JWT & RBAC Inspector</h3>
+            <input type="text" id="username" value="admin" placeholder="Username (admin or analyst)">
+            <input type="password" id="password" value="Admin@1234" placeholder="Password"><br>
+            <button onclick="login()">Issue JWT Token</button>
+            <button onclick="testRbac()">Test Admin RBAC Endpoint</button>
+            <pre id="jwtOutput">Click "Issue JWT Token" to authenticate...</pre>
+        </div>
+
+        <div class="card">
+            <h3>2. Password Hashing Benchmark (MD5/SHA vs Argon2/bcrypt)</h3>
+            <input type="text" id="benchPwd" value="EnterprisePass@2026" placeholder="Enter password to benchmark">
+            <button onclick="runBenchmark()">Run Benchmark</button>
+            <table id="benchTable">
+                <thead><tr><th>Algorithm</th><th>Time (ms)</th><th>Security Assessment</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>3. Real-Time Security & Anomaly Logs <button onclick="loadLogs()" style="float:right; margin-top:0;">Refresh Logs</button></h3>
+        <table>
+            <thead><tr><th>Timestamp (UTC)</th><th>Source IP</th><th>Endpoint</th><th>Status</th><th>Event Type</th><th>Details</th></tr></thead>
+            <tbody id="logsBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let currentToken = "";
+
+        async function login() {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    username: document.getElementById('username').value,
+                    password: document.getElementById('password').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) currentToken = data.access_token;
+            document.getElementById('jwtOutput').textContent = JSON.stringify(data, null, 2);
+            loadLogs();
+        }
+
+        async function testRbac() {
+            const res = await fetch('/api/admin/audit-vault', {
+                headers: {'Authorization': `Bearer ${currentToken}`}
+            });
+            const data = await res.json();
+            document.getElementById('jwtOutput').textContent = `HTTP ${res.status}:\n` + JSON.stringify(data, null, 2);
+        }
+
+        async function runBenchmark() {
+            const res = await fetch('/api/benchmark-hashes', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({password: document.getElementById('benchPwd').value})
+            });
+            const data = await res.json();
+            const tbody = document.querySelector('#benchTable tbody');
+            tbody.innerHTML = data.benchmarks.map(b =>
+                `<tr><td><b>${b.algorithm}</b></td><td>${b.time_ms} ms</td><td>${b.security}</td></tr>`
+            ).join('');
+        }
+
+        async function loadLogs() {
+            const res = await fetch('/api/logs');
+            const data = await res.json();
+            document.getElementById('logsBody').innerHTML = data.logs.map(l => {
+                const isAlert = l.status >= 400;
+                const badge = isAlert ? `<span class="badge-alert">${l.type}</span>` : `<span class="badge-ok">${l.type}</span>`;
+                return `<tr><td>${l.timestamp.split('.')[0]}Z</td><td>${l.ip}</td><td>${l.endpoint}</td><td>${l.status}</td><td>${badge}</td><td>${l.details}</td></tr>`;
+            }).join('');
+        }
+
+        runBenchmark();
+        loadLogs();
+    </script>
+</body>
+</html>
